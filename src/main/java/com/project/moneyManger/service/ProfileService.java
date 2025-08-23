@@ -6,6 +6,7 @@ import com.project.moneyManger.entity.ProfileEntity;
 import com.project.moneyManger.repository.ProfileRepository;
 import com.project.moneyManger.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,6 +22,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProfileService {
 
+    @Value("${app.activation.url}")
+    private String activationURL;
+
     private final ProfileRepository profileRepository;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
@@ -32,7 +36,7 @@ public class ProfileService {
         newProfile.setActivationToken(UUID.randomUUID().toString());
         newProfile = profileRepository.save(newProfile);
         //send activation email
-        String activationLink = "http://localhost:8080/api/profile/activate?token=" + newProfile.getActivationToken();
+        String activationLink = activationURL+"/api/profile/activate?token=" + newProfile.getActivationToken();
         String subject = "Activate your account";
         String body = "Please click the following link to activate your account: " + activationLink;
         emailService.sendEmail(newProfile.getEmail(), subject, body);
